@@ -153,7 +153,7 @@ npm run build
 npm test
 ```
 
-The checks cover module syntax and 28 tests for eligibility, ranking, dates, provenance, safe exports, extraction, accommodation classification, timezone conversion, fare comparison, incomplete budgets and route decoding. SQL was parsed locally; remote migration execution and account isolation still need validation against the configured Supabase project. Email delivery and Google transit need external credentials and live acceptance testing.
+The checks cover module syntax and 32 tests for eligibility, ranking, dates, provenance, safe exports, extraction, accommodation classification, timezone conversion, fare comparison, incomplete budgets and route decoding. SQL was parsed locally; remote migration execution and account isolation still need validation against the configured Supabase project. Email delivery and Google transit need external credentials and live acceptance testing.
 
 A useful live demonstration is to run all six sources, inspect source coverage and registration evidence, switch between team and solo profiles, compare saved events, and export a calendar file.
 
@@ -192,3 +192,13 @@ skitly/
 The pond renderer, creatures, water shader, and generated pond-bed artwork are adapted from Rishith Raswant's existing PORTFOLIO project. These assets predate the hackathon sprint. The Radar application, TinyFish integration, and procedural blossom scene were developed in this workspace. Pre-existing assets should be disclosed and checked against the organisers' sprint-eligibility rules.
 
 Three.js and Supabase browser libraries include their MIT licenses. MapLibre includes its BSD license in `dist/vendor/maplibre/`. Map attribution remains visible. Typography uses Google Fonts with system fallbacks. No license for the original application is implied by dependency licenses.
+
+## Venue refresh and city transport search
+
+The calendar displays a venue under each event name. Select **Refresh published venues** to reread organiser pages through TinyFish. Online events are labelled explicitly; unpublished or unreadable locations stay unknown. Refreshed locations are reused by event cards and details.
+
+Trip Radar also has a separate city-to-city bus and train search. It uses TinyFish Search and Fetch to read supported published service rows from AbhiBus, redBus, ixigo and RailYatri without a Google Maps key. Results show service, stations or cities, departure/arrival clock times, class-specific or starting fare quotes, source evidence and retrieval time. A source may display a different date: these are planning candidates, not confirmed availability or bookable itineraries. Nearby stations and overnight/date ambiguity require review on the provider site. Road map geometry remains a driving estimate.
+
+`npm run dev` starts the supplementary local service on an available port and writes an ignored runtime configuration file. If the main preview is already running, use `npm run enhancements` to start the service without stopping it, then refresh the page. The service is loopback-only, with restricted local origins, source limits and rate limits. It is not a public deployment configuration.
+
+The optional **Fill demo details** profile action supplies explicitly labelled synthetic presentation data. Replace it before real applications.

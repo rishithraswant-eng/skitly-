@@ -1,3 +1,4 @@
+import {publishedLocation} from './location.mjs';
 import {safeUrl,canonicalName,isoDate} from './dist/domain.js';
 const MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const clean=s=>String(s||'').replace(/\*\*/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[ \t]+/g,' ').trim();
@@ -29,7 +30,7 @@ export function extractEvent(page,source,listingPages=[]){
  const eligibility=(text.match(/(?:^|\n)(?:#{1,4}\s*)?Eligibility\s*[:\n]+\s*([^\n]{2,500})/im)||[])[1]||(text.match(/(?:This (?:hackathon|event) is|Participation is) open to [^\n.]{5,250}[.]?/i)||[])[0]||'Not stated';
  const costs=(text.match(/(?:^|\n)(?:[-*]\s*)?(?:Registration costs\?|Registration Fee|Entry fee)\s*[:\n]+\s*([^\n]{1,90})/im)||[])[1]||(text.match(/[^\n.]{0,40}\bno registration fees?\b[^\n.]{0,60}/i)||[])[0];
  const prize=(text.match(/(?:^|\n)(?:[-*]\s*)?(?:Prize pool|Total prizes|Prize money)\s*[:\n]+\s*([^\n]{1,100})/im)||[])[1];
- const venue=(text.match(/(?:Final Venue|Venue|Location)\s*[:\n]+\s*([^\n]{3,180})/i)||[])[1];
+ const venue=publishedLocation(page).venue;
  const hosted=(text.match(/(?:#{1,4}\s*Hosted by|Organised by|Organized by|Organizer)\s*[:\n]+\s*([^\n]{3,100})/i)||[])[1];
  let mode=/online[^\n]{0,60}(?:offline|on.site)|hybrid/i.test(text)?'hybrid':/(?:Happening\s*\n*\s*Online|Mode:\s*Online|Online Event|Virtual event)/i.test(text)?'online':/(?:Happening\s*\n*\s*Offline|Mode:\s*(?:Offline|On.site)|In.person)/i.test(text)?'onsite':'not stated';
  if(mode==='not stated'&&listingEvidence)mode=/\bOnline\b/i.test(listingEvidence)?'online':/Offline|On.site/i.test(listingEvidence)?'onsite':'not stated';

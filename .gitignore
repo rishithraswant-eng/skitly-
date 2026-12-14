@@ -4,3 +4,6 @@ node_modules/
 !.env.example
 tmp/
 *.log
+
+recordings/
+dist/enhancement-config.json

@@ -12,7 +12,7 @@ export async function searchSource(source,profile,signal){
  const key=source.id+query;if(memo.has(key)&&Date.now()-memo.get(key).time<600000)return {...memo.get(key).data,cached:true};
  const data=await (await request('https://api.search.tinyfish.ai/?'+params,{},signal)).json();memo.set(key,{time:Date.now(),data});return data;
 }
-export async function fetchPages(urls,signal){if(!urls.length)return {results:[],errors:[]};return (await request('https://api.fetch.tinyfish.ai/',{method:'POST',body:JSON.stringify({urls:urls.slice(0,10),format:'markdown',links:true,page_metadata:true,ttl:0,purpose:'Read published hackathon event details, registration status, dates and eligibility. No forms are submitted.'})},signal?AbortSignal.any([signal,AbortSignal.timeout(40000)]):AbortSignal.timeout(40000))).json();}
+export async function fetchPages(urls,signal,purpose='Read published hackathon event details, registration status, dates and eligibility. No forms are submitted.'){if(!urls.length)return {results:[],errors:[]};return (await request('https://api.fetch.tinyfish.ai/',{method:'POST',body:JSON.stringify({urls:urls.slice(0,10),format:'markdown',links:true,page_metadata:true,ttl:0,purpose})},signal?AbortSignal.any([signal,AbortSignal.timeout(40000)]):AbortSignal.timeout(40000))).json();}
 const fields=['event_name','organiser','type','description','start_date','end_date','registration_deadline','mode','venue','region','eligibility_text','team_size','fee','prize_pool','event_url','registration_url','status','registration_evidence','date_evidence'];
 const properties=Object.fromEntries(fields.map(k=>[k,{type:'string',nullable:true}]));
 properties.themes={type:'array',items:{type:'string'}};
@@ -73,7 +73,7 @@ export async function verifyEvents(events,job){
     e.verification={checked_at:new Date().toISOString(),url:e.registration_url,reachable:Boolean(page&&text.length>40),reason:err?.error||(!page?'Registration page could not be read':closed?'Page says registration is closed':open?'Live page contains a registration invitation':'Page reachable; open registration not explicit'),evidence:(text.match(/.{0,90}(register now|registration.{0,15}open|applications?.{0,15}open|registration.{0,15}closed|apply now|get tickets).{0,140}/i)||[])[0]||null};
     if(closed)e.status='closed';else if(page&&open&&sameEvent&&e.source_status==='open'&&e.start_date&&e.registration_evidence&&!(e.conflicts?.length)&&(!e.registration_deadline||new Date(e.registration_deadline)>=Date.now())&&(!e.end_date||new Date(e.end_date)>=Date.now()))e.status='open';else e.status='unverified';job.emit('event',rankEvent(e,job.profile));
    }
-  }catch(error){for(const e of batch){e.status='unverified';const sameEvent=canonicalName(text).includes(canonicalName(e.event_name));
+  }catch(error){for(const e of batch){e.status='unverified';
     e.verification={checked_at:new Date().toISOString(),reachable:false,reason:error.message};job.emit('event',rankEvent(e,job.profile));}}
  }
 }

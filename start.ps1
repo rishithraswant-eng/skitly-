@@ -6,4 +6,4 @@ if (-not $env:TINYFISH_API_KEY) {
   }
 }
 Set-Location -LiteralPath $PSScriptRoot
-node server.mjs
+node launch.mjs

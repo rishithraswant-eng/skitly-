@@ -1,0 +1,3 @@
+[functions.deadline-mailer]
+verify_jwt = false
+# The function validates a separate >=32-character X-Worker-Secret header.

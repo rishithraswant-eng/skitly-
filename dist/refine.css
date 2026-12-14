@@ -562,3 +562,9 @@ dialog::backdrop { background: rgba(45, 20, 40, .38); }
 /* Let the garden show through so the glass has something to frost. */
 .garden-wash { background: linear-gradient(90deg, rgba(255, 245, 248, .145), rgba(255, 245, 248, .33) 45%, rgba(255, 245, 248, .08)), linear-gradient(0deg, rgba(255, 245, 248, .33), transparent 70%); }
 [data-theme=dark] .garden-wash { background: linear-gradient(90deg, rgba(27, 20, 34, .25), rgba(27, 20, 34, .55) 45%, rgba(27, 20, 34, .15)), linear-gradient(0deg, rgba(27, 20, 34, .55), transparent 70%); }
+
+/* Dropdown menus sit inside the frosted profile panel, where a nested blur
+   can't frost what's behind them, so they need a near-solid surface to stay readable. */
+.c-select-list { --surface: rgba(255, 250, 252, .92); }
+[data-theme=dark] .c-select-list { --surface: rgba(38, 23, 44, .92); }
+.c-select.is-open { z-index: 20; }

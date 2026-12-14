@@ -13,13 +13,15 @@
   --accent: #c63d74;
   --line: rgba(110, 40, 75, .13);
   --line-strong: rgba(110, 40, 75, .22);
-  --glass: rgba(255, 255, 255, .18);
-  --card: rgba(255, 255, 255, .26);
-  --frost: rgba(255, 249, 252, .55);
-  --edge: linear-gradient(140deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .25) 35%, rgba(255, 255, 255, .08) 60%, rgba(255, 255, 255, .55));
+  --glass: rgba(255, 255, 255, .11);
+  --blur: 24px;
+  --sat: 205%;
+  --card: rgba(255, 255, 255, .23);
+  --frost: rgba(255, 249, 252, .16);
+  --edge: linear-gradient(140deg, rgba(255, 255, 255, .48), rgba(255, 255, 255, .125) 35%, rgba(255, 255, 255, .038) 60%, rgba(255, 255, 255, .28));
   --sheen: radial-gradient(130% 90% at 0% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 55%);
   --card-solid: #fffafc;
-  --field: rgba(255, 255, 255, .3);
+  --field: rgba(255, 255, 255, .26);
   --tint: rgba(198, 61, 116, .09);
   --tint-strong: rgba(198, 61, 116, .16);
   --ok: #276c48; --ok-bg: #e2f1e7;
@@ -40,6 +42,8 @@
   --line: rgba(249, 193, 224, .13);
   --line-strong: rgba(249, 193, 224, .24);
   --glass: rgba(44, 26, 52, .24);
+  --blur: 40px;
+  --sat: 180%;
   --card: rgba(52, 31, 60, .3);
   --frost: rgba(38, 23, 44, .62);
   --edge: linear-gradient(140deg, rgba(255, 220, 238, .42), rgba(255, 220, 238, .08) 35%, rgba(255, 220, 238, .03) 60%, rgba(255, 220, 238, .22));
@@ -81,18 +85,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
     linear-gradient(var(--surface), var(--surface)) padding-box,
     var(--edge) border-box;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .28),
     inset 0 -1px 0 rgba(255, 255, 255, .12),
     var(--shadow);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
 }
 [data-theme=dark] .liquid, [data-theme=dark] .match-pop, [data-theme=dark] .c-select-list {
   box-shadow: inset 0 1px 0 rgba(255, 220, 238, .12), var(--shadow);
 }
 .event-card { --surface: var(--card); }
 .match-pop, .c-select-list, dialog.liquid, .toast.liquid { --surface: var(--frost); }
-.match-pop, .c-select-list { backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%); }
 /* Glass text: a whisper of lift keeps small type crisp over moving blossoms. */
 .liquid h2, .liquid h3, .event-card .card-description, .event-card .card-meta { text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
 [data-theme=dark] .liquid h2, [data-theme=dark] .liquid h3, [data-theme=dark] .event-card .card-description, [data-theme=dark] .event-card .card-meta { text-shadow: none; }
@@ -264,7 +267,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   animation: none; transition: box-shadow .3s var(--ease), border-color .3s;
 }
 .event-card::before { display: none; }
-.event-card:hover { transform: none; --surface: rgba(255, 255, 255, .36); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--shadow-lift); }
+.event-card:hover { transform: none; --surface: rgba(255, 255, 255, .32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--shadow-lift); }
 [data-theme=dark] .event-card:hover { --surface: rgba(60, 36, 68, .4); }
 [data-theme=dark] .event-card:hover { box-shadow: var(--shadow-lift); }
 .event-card.enter { animation: card-rise .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
@@ -557,5 +560,5 @@ dialog::backdrop { background: rgba(45, 20, 40, .38); }
 [data-theme=dark] .detail-actions { background: rgba(40, 24, 46, .4); }
 
 /* Let the garden show through so the glass has something to frost. */
-.garden-wash { background: linear-gradient(90deg, rgba(255, 245, 248, .22), rgba(255, 245, 248, .5) 45%, rgba(255, 245, 248, .12)), linear-gradient(0deg, rgba(255, 245, 248, .5), transparent 70%); }
+.garden-wash { background: linear-gradient(90deg, rgba(255, 245, 248, .145), rgba(255, 245, 248, .33) 45%, rgba(255, 245, 248, .08)), linear-gradient(0deg, rgba(255, 245, 248, .33), transparent 70%); }
 [data-theme=dark] .garden-wash { background: linear-gradient(90deg, rgba(27, 20, 34, .25), rgba(27, 20, 34, .55) 45%, rgba(27, 20, 34, .15)), linear-gradient(0deg, rgba(27, 20, 34, .55), transparent 70%); }

@@ -6,12 +6,18 @@
   "scripts": {
     "dev": "node launch.mjs",
     "start": "node launch.mjs",
-    "check": "node --check server.mjs && node --check tinyfish.mjs && node --check extract.mjs && node --check dist/app.js && node --check dist/domain.js && node --check dist/garden.js && node --check dist/pond.js && node --check dist/water.js",
-    "test": "node --test tests/*.test.mjs"
+    "check": "node --check server.mjs && node --check tinyfish.mjs && node --check extract.mjs && node --check dist/app.js && node --check dist/domain.js && node --check dist/garden.js && node --check dist/pond.js && node --check dist/water.js && node --check cloud.mjs && node --check travel.mjs && node --check enrichment.mjs && node --check dist/account.js && node --check dist/extras.js && node --check dist/travel-ui.js && node --check dist/travel-domain.js",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build-client.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "maplibre-gl": "^6.22.0",
     "three": "^0.187.0",
     "zod": "^4.6.7"
   },
-  "description": "Live hackathon discovery with TinyFish, evidence-backed eligibility and a living cherry blossom garden."
+  "description": "Live hackathon discovery with TinyFish, evidence-backed eligibility and a living cherry blossom garden.",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }

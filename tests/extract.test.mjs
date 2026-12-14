@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parsePublishedDates,extractEvent,detailLinks} from '../extract.mjs';
+import {SOURCE_DEFS} from '../dist/domain.js';
+test('parses published month ranges with an explicit year',()=>assert.deepEqual(parsePublishedDates('Dec 16 - 19, 2030'),{start:'2030-12-16',end:'2030-12-19',evidence:'Dec 16 - 19, 2030'}));
+test('does not invent a year for incomplete dates',()=>assert.equal(parsePublishedDates('January 16').start,null));
+test('parses explicit Indian day-month-year dates',()=>assert.equal(parsePublishedDates('28 December 2030').start,'2030-12-28'));
+test('extracts only published fields and keeps relative deadlines unknown',()=>{const e=extractEvent({url:'https://synthetic-test.devfolio.co/',title:'Synthetic test | Devfolio',text:'# Synthetic test\n\nRuns from\n\nDec 16 - 19, 2030\n\nHappening\n\nOnline\n\nApplications close in\n\n2d:12h:00m\n\nTeam size\n\n2 - 4\n\nRegistration costs?\n\nFree\n\nPublished details for a synthetic test, not a real event.',links:[]},SOURCE_DEFS[0]);assert.equal(e.start_date,'2030-12-16');assert.equal(e.registration_deadline,null);assert.equal(e.eligibility_text,'Not stated');assert.equal(e.fee,'Free');assert.equal(e.constraints.team_max,4);});
+test('does not mistake a directory for an event',()=>assert.equal(extractEvent({url:'https://devfolio.co/hackathons',title:'Hackathons',text:'Upcoming hackathons and events '.repeat(8)},SOURCE_DEFS[0]),null));
+test('follows event subdomains, not account or static links',()=>assert.deepEqual(detailLinks(SOURCE_DEFS[0],['https://sample.devfolio.co/','https://devfolio.co/home','https://sample.devfolio.co/projects','https://example.org/logo.png']),['https://sample.devfolio.co/']));
+test('individual-only rules become a team-size constraint',()=>{const e=extractEvent({url:'https://unstop.com/hackathons/synthetic-test',title:'Synthetic test',text:'# Synthetic test\n\nHackathon Date: 3 January 2030\n\nTeam Size\n\nIndividual Participation\n\nEligibility\n\nAll\n\nRegister now to participate in this synthetic test. This is test-only content and is never served by the app.',links:[]},SOURCE_DEFS[1]);assert.equal(e.constraints.team_max,1);assert.equal(e.eligibility_text,'All');});
+test('corporate MLH links do not become event candidates',()=>assert.equal(detailLinks(SOURCE_DEFS[3],['https://mlh.com/','https://mlh.io/seasons/2030/events']).length,0));
+test('public-text date parsing recognizes an explicit abbreviated year',()=>assert.equal(parsePublishedDates("3 Jan'30").start,'2030-01-03'));

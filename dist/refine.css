@@ -568,3 +568,22 @@ dialog::backdrop { background: rgba(45, 20, 40, .38); }
 .c-select-list { --surface: rgba(255, 250, 252, .92); }
 [data-theme=dark] .c-select-list { --surface: rgba(38, 23, 44, .92); }
 .c-select.is-open { z-index: 20; }
+
+/* Institution search */
+.c-combo .c-combo-icon { position: absolute; left: 13px; top: 0; height: 46px; display: flex; align-items: center; color: var(--muted); pointer-events: none; z-index: 1; }
+.c-combo .c-combo-icon svg { width: 18px; height: 18px; }
+.field .c-combo input { padding-left: 40px; }
+.c-combo-list { width: 100%; max-width: none; max-height: 320px; }
+.c-combo-list li { align-items: flex-start; }
+.c-combo-list mark { background: none; color: var(--accent); font-weight: 700; }
+.c-combo-list .c-combo-hint { cursor: default; font-size: 13.5px; color: var(--muted); line-height: 1.45; padding: 12px; }
+.c-combo-list .c-combo-hint:hover { background: none; }
+
+/* Detail dialog: text-heavy, so a denser frost; the sticky action bar must hide what scrolls under it. */
+dialog.liquid { --surface: rgba(255, 249, 252, .72); }
+[data-theme=dark] dialog.liquid { --surface: rgba(38, 23, 44, .82); }
+.detail-actions, [data-theme=dark] .detail-actions { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.detail-actions { background: rgba(255, 250, 252, .96); }
+[data-theme=dark] .detail-actions { background: rgba(36, 22, 42, .97); }
+.detail-actions::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; pointer-events: none; background: linear-gradient(to top, rgba(255, 250, 252, .96), rgba(255, 250, 252, 0)); }
+[data-theme=dark] .detail-actions::before { background: linear-gradient(to top, rgba(36, 22, 42, .97), rgba(36, 22, 42, 0)); }

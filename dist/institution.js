@@ -4,6 +4,27 @@ import { INSTITUTIONS } from './institutions.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+// The full AISHE directory (50k+ rows) loads on first use; the curated list ranks first.
+let pool = INSTITUTIONS;
+let fullLoad = null;
+function loadFull() {
+  fullLoad ||= fetch('./data/institutions-india.json')
+    .then(r => (r.ok ? r.json() : []))
+    .then(rows => {
+      const have = new Set(INSTITUTIONS.map(i => norm(i.name)));
+      const extra = [];
+      for (const [name, place] of rows) {
+        if (have.has(norm(name))) continue;
+        extra.push({ name, place, keys: norm(name + ' ' + place), full: true });
+      }
+      pool = INSTITUTIONS.concat(extra);
+      return pool.length;
+    })
+    .catch(() => pool.length);
+  return fullLoad;
+}
+export const institutionCount = () => pool.length;
+
 const searchIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 
 function search(query, limit = 8) {
@@ -11,7 +32,7 @@ function search(query, limit = 8) {
   if (!q) return [];
   const words = q.split(' ');
   const scored = [];
-  for (const inst of INSTITUTIONS) {
+  for (const inst of pool) {
     if (!words.every(w => inst.keys.includes(w))) continue;
     const name = norm(inst.name);
     const short = norm((inst.name.match(/\(([^)]+)\)/) || [])[1]);
@@ -20,7 +41,7 @@ function search(query, limit = 8) {
     else if (name.startsWith(q)) score = 1;
     else if (inst.keys.split(' ').some(k => k === q)) score = 2;
     else if (name.split(' ').some(w => w.startsWith(words[0]))) score = 3;
-    scored.push([score, inst.name.length, inst]);
+    scored.push([score + (inst.full ? 0.5 : 0), inst.name.length, inst]);
   }
   return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map(x => x[2]);
 }
@@ -60,9 +81,10 @@ export function enhanceInstitution(input) {
 
   function render() {
     const q = input.value.trim();
-    results = search(q);
-    if (!q) {
-      list.innerHTML = `<li class="c-combo-hint" role="presentation">Type a name, city or short form like VIT, IITB or DU. ${INSTITUTIONS.length}+ Indian institutions.</li>`;
+    loadFull();
+    results = q.length < 2 ? [] : search(q);
+    if (q.length < 2) {
+      list.innerHTML = `<li class="c-combo-hint" role="presentation">Type a name, city or short form like VIT, IITB or DU. ${pool.length.toLocaleString('en-IN')} Indian institutions.</li>`;
     } else if (!results.length) {
       list.innerHTML = `<li class="c-combo-hint" role="presentation">No match in the list. We’ll use “${esc(q)}” as you typed it.</li>`;
     } else {
@@ -90,6 +112,7 @@ export function enhanceInstitution(input) {
   }
 
   input.addEventListener('input', render);
+  input.addEventListener('focus', () => loadFull().then(() => { if (document.activeElement === input) render(); }), { once: true });
   input.addEventListener('focus', () => { input.select(); render(); });
   input.addEventListener('keydown', e => {
     const isOpen = wrap.classList.contains('is-open');
